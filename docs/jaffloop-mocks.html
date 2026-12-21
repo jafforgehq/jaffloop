@@ -495,7 +495,10 @@ $('#qa').addEventListener('keydown',e=>{
   if(e.key!=='Enter') return;
   const v=e.target.value.trim(); if(!v) return;
   const p=parseLine(v); const k=['owe','wait','bring'].includes(p.kind)?p.kind:'bring';
-  const l=$('#l-'+k); l.insertAdjacentHTML('afterbegin',rowHTML({k,t:p.title||v,d:p.dateText||''},0,{nopill:1,noperson:1}));
+  const l=$('#l-'+k);
+  l.insertAdjacentHTML('afterbegin',rowHTML({k,t:'',d:''},0,{nopill:1,noperson:1}));
+  l.firstElementChild.querySelector('.title').textContent=p.title||v;
+  l.firstElementChild.querySelector('.due').textContent=p.dateText||'';
   bindRows(l,()=>count(k)); count(k); e.target.value='';
 });
 
@@ -543,16 +546,34 @@ function render(){
   const v=inp.value, p=parseLine(v);
   panel.className='panel '+(p.kind?'k-'+p.kind:'');
   hl.innerHTML=v?esc(v).replace(TOKRX,(m,a,b,c,d,e,f)=>a?`<span class="t-kind">${m}</span>`:b?`<span class="t-p">${m}</span>`:c?`<span class="t-d">${m}</span>`:d?`<span class="t-r">${m}</span>`:e?`<span class="t-g">${m}</span>`:`<span class="t-q">${m}</span>`):'<span class="ph">owe @sara review RFC fri</span>';
-  const chips=[];
-  if(p.kind) chips.push({k:'kind:'+p.kind+p.explicit,h:`<span class="chip" data-kind style="--c:var(--${p.kind==='note'?'task':p.kind})">${p.explicit?'':'default · '}${p.kind}</span>`});
-  if(p.person) chips.push({k:'p:'+p.person,h:`<span class="chip" style="--c:var(--accent)">${av(p.person,16)}${PEOPLE[p.person].n}</span>`});
-  if(p.date||p.time) chips.push({k:'d:'+p.dateText,h:`<span class="chip" style="--c:var(--said)">◷ ${p.dateText}${p.time&&!p.date?' <small>next occurrence</small>':''}${p.date&&!p.time?' <small>all-day</small>':''}</span>`});
-  if(p.rec) chips.push({k:'r:'+p.rec,h:`<span class="chip" style="--c:var(--said)">↻ ${p.rec}</span>`});
-  p.tags.forEach(t=>chips.push({k:'g:'+t,h:`<span class="chip" style="--c:var(--wait)">#${t}</span>`}));
-  if(p.pin) chips.push({k:'pin',h:`<span class="chip" style="--c:var(--owe)">★ pinned</span>`});
-  if(p.quote) chips.push({k:'q',h:`<span class="chip" style="--c:var(--said)">“ quote saved verbatim</span>`});
   const now=new Set();
-  chipsEl.innerHTML=chips.map(c=>{now.add(c.k);return c.h.replace('class="chip"','class="chip'+(seen.has(c.k)?'':' pop')+'"')}).join('');
+  chipsEl.replaceChildren();
+  function chip(key,color,text){
+    const el=document.createElement('span');
+    el.className=seen.has(key)?'chip':'chip pop';
+    el.style.setProperty('--c','var(--'+color+')');
+    el.textContent=text;
+    now.add(key);
+    chipsEl.append(el);
+    return el;
+  }
+  if(p.kind) chip('kind:'+p.kind+p.explicit,p.kind==='note'?'task':p.kind,(p.explicit?'':'default · ')+p.kind).dataset.kind='';
+  if(p.person){
+    const el=chip('p:'+p.person,'accent',PEOPLE[p.person].n);
+    el.insertAdjacentHTML('afterbegin',av(p.person,16));
+  }
+  if(p.date||p.time){
+    const el=chip('d:'+p.dateText,'said','◷ '+p.dateText);
+    if(!p.date||!p.time){
+      const hint=document.createElement('small');
+      hint.textContent=p.time?'next occurrence':'all-day';
+      el.append(' ',hint);
+    }
+  }
+  if(p.rec) chip('r:'+p.rec,'said','↻ '+p.rec);
+  p.tags.forEach(t=>chip('g:'+t,'wait','#'+t));
+  if(p.pin) chip('pin','owe','★ pinned');
+  if(p.quote) chip('q','said','“ quote saved verbatim');
   seen=now;
   const dm=v.match(/@(\w*)$/);
   if(dm){
