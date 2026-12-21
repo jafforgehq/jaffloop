@@ -25,6 +25,10 @@ describe('ParserTests', () => {
     const r = p('bring @sara workload, promotion timeline');
     expect(r.kind).toBe('bring'); expect(r.title).toBe('workload, promotion timeline'); expect(r.dueAt).toBeNull();
   });
+  it('keeps inner opening marks and ignores an unfinished quote', () => {
+    expect(p('said “first “second”').quote).toBe('first “second');
+    expect(p('said “unfinished').quote).toBeNull();
+  });
   it('said quote', () => {
     const r = p('said @sara "we\'ll revisit headcount in Nov"');
     expect(r.kind).toBe('said'); expect(r.quote).toBe("we'll revisit headcount in Nov");

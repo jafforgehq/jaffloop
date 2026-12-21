@@ -60,6 +60,7 @@ describe('expandTemplate', () => {
     { name: 'fu', lines: ['wait @{person} {rest}', '', 'todo chase {person} about {rest}'] },
   ];
   it('expands every line with the handle, in order', () => {
+    expect(expandTemplate('prep @sara.-.', T)).toEqual(expandTemplate('prep @sara', T));
     expect(expandTemplate('prep @sara', T)).toEqual(['bring @sara how things are going', 'bring @sara career goals', 'bring @sara feedback']);
   });
   it('{rest} is the text without the template word and the first @handle, and empty results are skipped', () => {

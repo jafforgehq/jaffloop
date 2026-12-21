@@ -53,7 +53,10 @@ export function expandTemplate(line: string, templates: CaptureTemplate[]): stri
   const body = m[2] ?? '';
   const h = HANDLE.exec(body);
   if (!h) return null;
-  const person = h[2]!.replace(/[.-]+$/, ''); // "@sara." at the end of a sentence
+  const handle = h[2]!;
+  let end = handle.length;
+  while (end > 0 && (handle[end - 1] === '.' || handle[end - 1] === '-')) end--;
+  const person = handle.slice(0, end);
   if (person === '') return null;
   const cut = h.index + h[1]!.length;
   const rest = (body.slice(0, cut) + ' ' + body.slice(cut + 1 + h[2]!.length)).replace(/\s+/g, ' ').trim();

@@ -106,11 +106,12 @@ export function parseCapture(input: string, opts: ParseOptions = {}): ParsedCapt
 
   // 3. quote (said only): first "..." pair
   if (out.kind === 'said' && out.kindExplicit) {
-    const m = /["“]([^"”]*)["”]/.exec(input);
-    if (m) {
-      const qs = m.index, qe = m.index + m[0].length;
-      out.quote = m[1]!;
-      out.tokens.push({ role: 'quote', start: qs, end: qe, text: m[0] });
+    const qs = input.search(/["“]/);
+    const close = qs < 0 ? -1 : input.slice(qs + 1).search(/["”]/);
+    if (close >= 0) {
+      const qe = qs + close + 2;
+      out.quote = input.slice(qs + 1, qe - 1);
+      out.tokens.push({ role: 'quote', start: qs, end: qe, text: input.slice(qs, qe) });
       for (const t of toks) if (Math.min(t.end, qe) - Math.max(t.start, qs) > 0) t.used = true;
     }
   }
