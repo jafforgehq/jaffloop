@@ -35,7 +35,7 @@
   "devDependencies": {
     "@preact/signals": "^2.11.3",
     "@types/node": "^22.0.0",
-    "electron": "^44.5.1",
+    "electron": "^44.9.1",
     "electron-builder": "^26.15.3",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.56.1",
