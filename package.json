@@ -35,12 +35,18 @@
   "devDependencies": {
     "@preact/signals": "^2.11.3",
     "@types/node": "^22.0.0",
-    "electron": "^44.5.1",
+    "electron": "^44.9.1",
     "electron-builder": "^26.15.3",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.56.1",
     "preact": "^10.27.0",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "semver@7": "^7.8.6",
+    "minimatch@9": "^11.0.10",
+    "minimatch@10": "^11.0.10",
+    "tar": "^8.0.2"
   }
 }
