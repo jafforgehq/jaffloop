@@ -41,6 +41,6 @@
     "playwright-core": "^1.56.1",
     "preact": "^10.27.0",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^5.1.2"
   }
 }
