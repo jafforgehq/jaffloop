@@ -99,6 +99,10 @@ describe('welcome to wizard on an empty database', () => {
 
 describe('People page and person page', () => {
   it('"Add person…" opens the form in a dialog, then the new person\'s page with the position under the name', async () => {
+    // A weekday evening run can start with the wrap-up card over the dialog's submit button.
+    await w.evaluate(() => window.jaffloop.setUiState({ wrapupDay: new Date().toLocaleDateString('sv-SE') }));
+    const wrapup = w.getByTestId('wrapup');
+    if (await wrapup.isVisible()) await wrapup.getByRole('button', { name: 'Dismiss' }).click();
     await go('people');
     await w.getByRole('button', { name: 'Add person…' }).click();
     const d = w.getByRole('dialog', { name: 'Add person' });
